@@ -11,7 +11,7 @@ license = "Apache-2.0"
 requires-python = ">=3.13,<4.0"
 dependencies = [
   "django==5.2.20",
-  "psycopg[binary,pool]==3.3.9",
+  "psycopg[binary,pool]==3.3.10",
   "dbca-utils==3.0.16",
   "django-extensions==4.1",
   "python-dotenv==1.2.4",
@@ -21,7 +21,7 @@ dependencies = [
   "python-dateutil==4.0.0",
   "webtemplate-dbca==1.9.1",
   "requests==2.34.2",
-  "msal==1.39.0",
+  "msal==1.40.0",
   "whitenoise[brotli]==6.12.0",
   "xlsxwriter==3.3.5",
   "sentry-sdk[django]==2.75.0",
@@ -34,13 +34,13 @@ dependencies = [
 
 [dependency-groups]
 dev = [
-  "ipython>=9.16.1",
-  "ipdb>=0.13.13",
-  "mixer>=7.2.2",
-  "pre-commit>=4.6.2",
-  "coverage>=7.15.1",
-  "django-stubs>=6.1.0",
-  "deptry>=0.25.1",
+  "ipython>=9.19",
+  "ipdb>=0.13",
+  "mixer>=7.2",
+  "pre-commit>=4.6",
+  "coverage>=7.15",
+  "django-stubs>=6.1",
+  "deptry>=0.25",
 ]
 
 # Reference: https://docs.astral.sh/ruff/configuration/
