@@ -245,3 +245,79 @@ class CheckCostCentreManagersTestCase(TestCase):
         self.assertIn("Ascender database is unavailable", str(context.exception))
         self.cost_centre.refresh_from_db()
         self.assertIsNone(self.cost_centre.manager)
+
+
+class SentryCronMonitorTestCase(TestCase):
+    """Tests for the optional Sentry cron monitors applied by management commands.
+
+    When a SENTRY_CRON_* setting is configured, the command's work must run
+    within the `sentry_sdk.crons.monitor` context manager; otherwise it must
+    run without one. The monitored work itself is mocked so that no external
+    systems are touched.
+    """
+
+    def test_ascender_monitor_applied(self):
+        with (
+            override_settings(SENTRY_CRON_CHECK_ASCENDER="itassets-check-ascender"),
+            patch("organisation.management.commands.check_ascender_accounts.monitor") as mock_monitor,
+            patch("organisation.management.commands.check_ascender_accounts.ascender_user_import_all") as mock_import,
+        ):
+            call_command("check_ascender_accounts")
+
+            mock_monitor.assert_called_once_with(monitor_slug="itassets-check-ascender")
+            mock_import.assert_called_once()
+
+    @override_settings(SENTRY_CRON_CHECK_ASCENDER=None)
+    def test_ascender_monitor_not_applied(self):
+        with (
+            patch("organisation.management.commands.check_ascender_accounts.monitor") as mock_monitor,
+            patch("organisation.management.commands.check_ascender_accounts.ascender_user_import_all") as mock_import,
+        ):
+            call_command("check_ascender_accounts")
+
+            mock_monitor.assert_not_called()
+            mock_import.assert_called_once()
+
+    def test_azure_monitor_applied(self):
+        with (
+            override_settings(SENTRY_CRON_CHECK_AZURE="itassets-check-azure"),
+            patch("organisation.management.commands.check_azure_accounts.monitor") as mock_monitor,
+            patch("organisation.management.commands.check_azure_accounts.Command.check_azure_accounts") as mock_body,
+        ):
+            call_command("check_azure_accounts")
+
+            mock_monitor.assert_called_once_with(monitor_slug="itassets-check-azure")
+            mock_body.assert_called_once()
+
+    @override_settings(SENTRY_CRON_CHECK_AZURE=None)
+    def test_azure_monitor_not_applied(self):
+        with (
+            patch("organisation.management.commands.check_azure_accounts.monitor") as mock_monitor,
+            patch("organisation.management.commands.check_azure_accounts.Command.check_azure_accounts") as mock_body,
+        ):
+            call_command("check_azure_accounts")
+
+            mock_monitor.assert_not_called()
+            mock_body.assert_called_once()
+
+    def test_onprem_monitor_applied(self):
+        with (
+            override_settings(SENTRY_CRON_CHECK_ONPREM="itassets-check-onprem"),
+            patch("organisation.management.commands.check_onprem_accounts.monitor") as mock_monitor,
+            patch("organisation.management.commands.check_onprem_accounts.Command.check_onprem_accounts") as mock_body,
+        ):
+            call_command("check_onprem_accounts", container="test-container", path="test/path.json")
+
+            mock_monitor.assert_called_once_with(monitor_slug="itassets-check-onprem")
+            mock_body.assert_called_once()
+
+    @override_settings(SENTRY_CRON_CHECK_ONPREM=None)
+    def test_onprem_monitor_not_applied(self):
+        with (
+            patch("organisation.management.commands.check_onprem_accounts.monitor") as mock_monitor,
+            patch("organisation.management.commands.check_onprem_accounts.Command.check_onprem_accounts") as mock_body,
+        ):
+            call_command("check_onprem_accounts", container="test-container", path="test/path.json")
+
+            mock_monitor.assert_not_called()
+            mock_body.assert_called_once()
